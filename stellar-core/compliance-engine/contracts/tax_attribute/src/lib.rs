@@ -1,4 +1,6 @@
 #![no_std]
+mod test;
+
 use soroban_sdk::{contract, contractimpl, contracttype, Address, BytesN, Env, String, Vec};
 
 #[contracttype]
@@ -127,6 +129,12 @@ impl TaxAttributeContract {
             .has(&DataKey::Attribute(definition.tag_id.clone()))
         {
             panic!("Attribute tag_id already exists");
+        }
+
+        // Verify attribute is not expired
+        let now = env.ledger().timestamp();
+        if now > definition.valid_until {
+            panic!("Attribute has already expired");
         }
 
         let attribute = TaxAttributeTag {
